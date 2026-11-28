@@ -811,3 +811,10 @@ header a span { color: #a5422c; }
 }
 #next { white-space: nowrap; } @media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) { #next { font-size: 15px; padding: 6px 4px; } #next .ink-arrow { margin-left: 5px; } #next .ink-arrow svg { width: 20px; } }
 @media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) { #part-tag { font-size: 13px; padding: 3px 8px; top: 6px; left: 6px; border-radius: 10px; } }
+/* Header link meets the 44px touch floor; the info sheet keeps its close control in view. */
+header a { display: inline-flex; align-items: center; min-height: 44px; }
+#story-info { padding-top: 0; }
+.sheet-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -28px 8px; padding: 14px 20px 8px 28px; background: #fff5e5; }
+.sheet-bar h2 { margin: 0; }
+#story-info #info-x { margin: 0; width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; flex: none; }
+:root[data-theme="dark"] .sheet-bar { background: #39312b; }

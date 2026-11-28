@@ -1127,6 +1127,11 @@ $("optional-tools").addEventListener("click", e => {
   if (e.target.closest('button') && !e.target.closest('#theme') && $("story-info").open) $("story-info").close();
 });
 $("info-close").onclick = () => $("story-info").close();
+$("info-x").onclick = () => $("story-info").close();
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  for (const id of ["story-info", "limits"]) if ($(id).open) { e.preventDefault(); $(id).close(); return; }
+});
 $("story-info").addEventListener("close", () => {
   limitsOpen = $("limits").open;
   $("info-open").focus();
