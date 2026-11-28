@@ -738,3 +738,57 @@ header a span { color: #a5422c; }
 #optional-tools #view-tools{transform:none;left:auto;bottom:auto;width:100%;max-width:100%}#story-info{width:calc(100% - 32px)}
 
 #model-stage #info-open{position:absolute;top:10px;right:10px;z-index:10;color:var(--ink);background:var(--paper);border-radius:50%;margin:0}
+
+/* ---- UX pass: one fixed control dock, nothing greyed, the engine gets the room ---- */
+#engine { height: 100%; }
+#next:disabled, #back:disabled { visibility: hidden; opacity: 1; }
+#next .ink-arrow { display: inline-flex; vertical-align: middle; margin-left: 8px; }
+#next .ink-arrow svg { display: block; }
+#back { display: inline-grid; place-items: center; }
+#progress:not([hidden]) { display: flex !important; margin: 0 0 14px 6px; }
+#journey-controls .actions { min-height: 58px; }
+#part-tag { font-size: 17px; font-weight: 700; background: var(--paper); box-shadow: 2px 3px 0 #493328; }
+:root[data-theme="dark"] #part-tag { background: #39312b; box-shadow: 2px 3px 0 #151310; }
+#guide-content { display: flex; flex-direction: column; }
+#step-copy { margin-top: 0; }
+@media (min-width: 761px) and (min-height: 601px) {
+  #workshop { height: calc(100svh - 92px); min-height: 560px; padding-bottom: 20px; }
+  #guide { justify-content: flex-start; padding: clamp(12px, 5vh, 48px) 4px 8px; min-height: 0; }
+  #guide-content { flex: 1; min-height: 0; overflow: auto; padding-right: 8px; }
+  #journey-controls { flex: none; margin-top: 18px; }
+  h1 { margin-bottom: 18px; }
+}
+@media (max-width: 760px) {
+  #model-stage { height: 46%; min-height: 220px; }
+  #guide { padding: 16px 10px 4px; }
+  #journey-controls { margin-top: 10px; }
+  #progress:not([hidden]) { margin-bottom: 10px; }
+  #part-tag { font-size: 15px; top: 10px; left: 10px; max-width: calc(100% - 70px); }
+}
+@media (max-width: 760px) and (max-height: 650px) { #model-stage { height: 34%; min-height: 170px; } }
+@media (max-width: 760px) { #guide-content { flex: 1 1 0; } }
+#guide-content { flex: 1 1 0; min-height: 0; } @media (min-width:761px) and (max-height:600px){ #guide-content{overflow:auto} }
+/* Info sheet: every control reads as a real, working button. */
+#optional-tools #parts-toggle { background: #fff8ed; border-color: #493328; box-shadow: 2px 3px 0 #493328; white-space: normal; max-width: 100%; font-size: 17px; text-align: left; line-height: 1.25; }
+#optional-tools #play, #optional-tools #reset { background: #fff8ed; border: 2px solid #493328; box-shadow: 2px 3px 0 #493328; border-radius: 17px; min-width: 46px; color: var(--ink); }
+:root[data-theme="dark"] #optional-tools #parts-toggle, :root[data-theme="dark"] #optional-tools #play, :root[data-theme="dark"] #optional-tools #reset { background: #514238; border-color: #bca48b; box-shadow: 2px 3px 0 #151310; }
+#optional-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#optional-tools #view-tools { margin: 4px 0; }
+/* Short landscape phone: room for the whole question and its three answers. */
+@media (min-width: 761px) and (max-height: 450px) {
+  header { padding: 4px 22px; height: 44px; }
+  header a { font-size: 19px; }
+  #workshop { height: calc(100svh - 48px); padding-bottom: 6px; gap: 16px; }
+  #guide { padding: 2px 0 0; }
+  h1 { font-size: 21px; margin-bottom: 8px; line-height: 1.12; }
+  #step-copy, #feedback { font-size: 16px; margin-bottom: 6px; line-height: 1.38; }
+  #answers { gap: 6px; }
+  #answers button { min-height: 38px; padding: 6px 12px; font-size: 16px; }
+  #journey-controls { margin-top: 6px; }
+  #progress:not([hidden]) { margin: 0 0 6px 4px; height: 9px; }
+  #journey-controls .actions { min-height: 46px; }
+  #next { min-height: 46px; font-size: 17px; padding: 6px 10px; }
+  #back { min-height: 44px; }
+  #model-stage { min-height: 0; border-radius: 22px; }
+}
+#optional-tools button:disabled { visibility: hidden; opacity: 1; box-shadow: none; }

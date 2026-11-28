@@ -34,7 +34,8 @@ const { chromium } = require("playwright"),
           return m.journeyEvidence();
         });
       assert.equal(await p.locator('summary,#scroll-hint').count(),0);
-      assert.equal(await p.locator('#step-copy').isVisible(),false);
+      assert.equal(await p.locator('#step-copy').isVisible(),true);
+      assert.equal(await p.locator('#part-select').isVisible(),false,'no drop-down in the journey');
       await p.locator('#info-open').click();
       assert(await p.locator('#more-copy').isVisible());
       await p.keyboard.press('Escape');
@@ -52,7 +53,7 @@ const { chromium } = require("playwright"),
       const options = await p.locator("#part-select option").count();
       assert.equal(options, 9);
       for (let i = 0; i < options; i++) {
-        await p.locator("#part-select").selectOption(String(i));
+        if (i > 0) await p.locator("#next").click();
         await p.waitForTimeout(30);
         const a = await p.evaluate(() => ({
           line: document.querySelector("#part-line").getAttribute("d"),
@@ -74,7 +75,6 @@ const { chromium } = require("playwright"),
           JSON.stringify(a),
         );
       }
-      await p.locator("#part-select").selectOption("3");
       await p.screenshot({ path: `${out}/part-${w}.png`, fullPage: true });
       const d = (await evidence()).distance;
       await utility("#zoom-in");
