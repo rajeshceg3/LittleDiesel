@@ -11,12 +11,13 @@
       name="description"
       content="Follow a warm, hand-inked diesel engine one move at a time. A guided four-stroke journey with a model you can turn and explore."
     />
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="styles.css" />
     <script type="importmap">
       {
         "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
         }
       }
     </script>
@@ -60,16 +61,14 @@
               class="icon"
               aria-label="Previous step"
               title="Previous step"
-            >
-              ←</button
-            ><button id="next">
+            ><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8.4c-5 1.3-11 1-20 .6M10 2.3C7.400 4.500 5.400 6.300 3.600 7.900c1.900 2 4 3.700 6.200 5.800"/></svg></button><button id="next">
               Start learning <span aria-hidden="true">→</span></button
             >
           </div>
         </div>
       </section>
     <dialog id="story-info" aria-labelledby="info-title">
-      <h2 id="info-title">A closer look</h2>
+      <div class="sheet-bar"><h2 id="info-title">A closer look</h2><button id="info-x" type="button" aria-label="Close" title="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5c4 3.6 8 7.400 12 11M16 4c-4.200 3.800-8 7.500-12 11.500"/></svg></button></div>
       <div id="optional-tools"><button id="parts-toggle" aria-expanded="false">
         Look at parts one by one
       </button>        <div id="view-tools">

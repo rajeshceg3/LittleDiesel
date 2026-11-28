@@ -717,12 +717,21 @@ PARTS.forEach((p, i) => {
 });
 const partLine = $("part-line"),
   partAnchor = $("part-anchor");
+/* In the guided journey the stroke being taught gets its own ink label. */
+const STROKE_PART = [4, 0, 2, 5];
+function labelledPart() {
+  if (exploring) return PARTS[selectedPart];
+  if (previewing || playing) return null;
+  if (["feedback", "ready", "moving", "held"].includes(lesson.phase))
+    return PARTS[STROKE_PART[lesson.stroke]] || null;
+  return null;
+}
 function projectPart() {
-  const show = exploring;
+  const p = labelledPart();
+  const show = !!p;
   $("leaders").classList.toggle("on", show);
   $("part-tag").hidden = !show;
   if (!show) return;
-  const p = PARTS[selectedPart];
   scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(p.mesh);
   const anchor = p.anchor
@@ -774,6 +783,8 @@ function setPhase(action) {
 }
 // No scrolling/disclosure cue competes with the engine. Context is on demand.
 function updateScrollHint() {}
+const INK_ARROW =
+  '<svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.6c5-1.3 11-1 20-.6M16 2.3c2.6 2.2 4.6 4 6.4 5.6-1.9 2-4 3.7-6.2 5.8"/></svg>';
 function render() {
   const ph = lesson.phase;
   // Answer and playback phases are not competing drag zones.
@@ -788,11 +799,12 @@ function render() {
     ? "Back to the guided journey"
     : "Look at parts one by one";
   $("parts-toggle").setAttribute("aria-expanded", String(exploring));
-  $("part-picker").hidden = !exploring;
+  $("part-picker").hidden = true;
   $("answers").replaceChildren();
   $("feedback").textContent = "";
 
-  $("next").disabled = moving && !playing;
+  // A control that cannot work right now is hidden (its slot stays), never greyed.
+  $("next").disabled = (moving && !playing) || (ph === "predict" && !exploring && !previewing) || (ph === "transfer" && !exploring && !previewing);
   $("back").disabled = ph === "orient" || moving;
   $("play").disabled = moving;
   $("play").hidden = exploring;
@@ -902,24 +914,29 @@ function render() {
     copy = transfer.why[lesson.transfer];
     next = "Put it all together";
     more =
-      "This is a question about the mechanism, not a test score. You can return and try the moves again.";
+      "You can go back and watch any move again.";
   } else {
     title = "How do the moves make a turning crank?";
     copy =
       "Air in. Squeeze it hot. Spray fuel and get a push. Clear the used gas. The rod and off-centre crank pin turn the push into rotation.";
     more =
-      "Try explaining it: why must both valves close for compression? When does fuel enter? How does a straight-moving piston turn a crank? Only the power stroke adds combustion energy; motion carries the engine through the other strokes.";
+      "Why must both valves close for compression? When does fuel enter? How does a straight-moving piston turn a crank? Only the power stroke adds combustion energy; motion carries the engine through the other strokes.";
     next = "Run the whole cycle";
   }
   $("step-title").textContent = title;
   $("step-copy").textContent = copy;
-  $("step-copy").hidden = true;
+  $("step-copy").hidden = !(
+    exploring ||
+    previewing ||
+    ["orient", "moving", "held", "transferFeedback", "teachback"].includes(ph)
+  );
   $("context-copy").textContent = copy;
   $("more-copy").textContent = more;
   $("next").replaceChildren(document.createTextNode(next + " "));
   const arrow = document.createElement("span");
   arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "→";
+  arrow.className = "ink-arrow";
+  arrow.innerHTML = INK_ARROW;
   $("next").append(arrow);
   $("progress").replaceChildren();
   const active =
@@ -1107,9 +1124,14 @@ $("info-open").onclick = () => {
   $("story-info").showModal();
 };
 $("optional-tools").addEventListener("click", e => {
-  if (e.target.closest('button') && $("story-info").open) $("story-info").close();
+  if (e.target.closest('button') && !e.target.closest('#theme') && $("story-info").open) $("story-info").close();
 });
 $("info-close").onclick = () => $("story-info").close();
+$("info-x").onclick = () => $("story-info").close();
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  for (const id of ["story-info", "limits"]) if ($(id).open) { e.preventDefault(); $(id).close(); return; }
+});
 $("story-info").addEventListener("close", () => {
   limitsOpen = $("limits").open;
   $("info-open").focus();
