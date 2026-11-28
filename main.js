@@ -914,13 +914,13 @@ function render() {
     copy = transfer.why[lesson.transfer];
     next = "Put it all together";
     more =
-      "This is a question about the mechanism, not a test score. You can return and try the moves again.";
+      "You can go back and watch any move again.";
   } else {
     title = "How do the moves make a turning crank?";
     copy =
       "Air in. Squeeze it hot. Spray fuel and get a push. Clear the used gas. The rod and off-centre crank pin turn the push into rotation.";
     more =
-      "Try explaining it: why must both valves close for compression? When does fuel enter? How does a straight-moving piston turn a crank? Only the power stroke adds combustion energy; motion carries the engine through the other strokes.";
+      "Why must both valves close for compression? When does fuel enter? How does a straight-moving piston turn a crank? Only the power stroke adds combustion energy; motion carries the engine through the other strokes.";
     next = "Run the whole cycle";
   }
   $("step-title").textContent = title;
