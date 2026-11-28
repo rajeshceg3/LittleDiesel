@@ -792,3 +792,22 @@ header a span { color: #a5422c; }
   #model-stage { min-height: 0; border-radius: 22px; }
 }
 #optional-tools button:disabled { visibility: hidden; opacity: 1; box-shadow: none; }
+/* Wide short phones in landscape (about 500-760 px wide): scene left, question and dock right. */
+@media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {
+  header { height: 44px; padding: 4px 18px; align-items: center; }
+  header a { font-size: 19px; }
+  #workshop { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); height: calc(100svh - 48px); min-height: 0; gap: 14px; padding: 0 14px 6px; }
+  #model-stage { height: 100%; min-height: 0; border-radius: 20px; }
+  #guide { padding: 2px 0 0; min-height: 0; }
+  h1 { font-size: 20px; margin-bottom: 6px; line-height: 1.12; }
+  #step-copy, #feedback { font-size: 15px; line-height: 1.35; margin-bottom: 4px; }
+  #answers { gap: 5px; }
+  #answers button { min-height: 38px; padding: 5px 10px; font-size: 15px; }
+  #journey-controls { margin-top: 4px; }
+  #progress:not([hidden]) { margin: 0 0 4px 4px; height: 8px; }
+  #journey-controls .actions { min-height: 46px; }
+  #next { min-height: 46px; font-size: 16px; padding: 6px 8px; }
+  #back { min-height: 44px; }
+}
+#next { white-space: nowrap; } @media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) { #next { font-size: 15px; padding: 6px 4px; } #next .ink-arrow { margin-left: 5px; } #next .ink-arrow svg { width: 20px; } }
+@media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) { #part-tag { font-size: 13px; padding: 3px 8px; top: 6px; left: 6px; border-radius: 10px; } }

@@ -1124,7 +1124,7 @@ $("info-open").onclick = () => {
   $("story-info").showModal();
 };
 $("optional-tools").addEventListener("click", e => {
-  if (e.target.closest('button') && $("story-info").open) $("story-info").close();
+  if (e.target.closest('button') && !e.target.closest('#theme') && $("story-info").open) $("story-info").close();
 });
 $("info-close").onclick = () => $("story-info").close();
 $("story-info").addEventListener("close", () => {
