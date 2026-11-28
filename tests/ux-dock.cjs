@@ -20,6 +20,8 @@ const { chromium } = require("playwright"), assert = require("node:assert/strict
         const vis = await p.evaluate(() => ["#next", "#back"].map(s => { const e = document.querySelector(s); return getComputedStyle(e).visibility; }));
         const grey = await p.evaluate(() => ["#next", "#back"].some(s => { const e = document.querySelector(s); return getComputedStyle(e).visibility !== "hidden" && e.disabled; }));
         assert.equal(grey, false, "a disabled control is visible");
+        const chipH = await p.evaluate(() => [...document.querySelectorAll("#answers button")].map(e => Math.round(e.getBoundingClientRect().height)));
+        assert.ok(chipH.every(v => v >= 44), `${w}x${h} step ${i}: answer chip under 44px ${chipH}`);
         assert.deepEqual(await inView(), [], `${w}x${h} step ${i}: control below the fold`);
         const ans = p.locator("#answers button");
         if (await ans.count()) await ans.first().click();

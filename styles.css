@@ -783,7 +783,7 @@ header a span { color: #a5422c; }
   h1 { font-size: 21px; margin-bottom: 8px; line-height: 1.12; }
   #step-copy, #feedback { font-size: 16px; margin-bottom: 6px; line-height: 1.38; }
   #answers { gap: 6px; }
-  #answers button { min-height: 38px; padding: 6px 12px; font-size: 16px; }
+  #answers button { min-height: 44px; padding: 6px 12px; font-size: 16px; }
   #journey-controls { margin-top: 6px; }
   #progress:not([hidden]) { margin: 0 0 6px 4px; height: 9px; }
   #journey-controls .actions { min-height: 46px; }
@@ -802,7 +802,7 @@ header a span { color: #a5422c; }
   h1 { font-size: 20px; margin-bottom: 6px; line-height: 1.12; }
   #step-copy, #feedback { font-size: 15px; line-height: 1.35; margin-bottom: 4px; }
   #answers { gap: 5px; }
-  #answers button { min-height: 38px; padding: 5px 10px; font-size: 15px; }
+  #answers button { min-height: 44px; padding: 5px 10px; font-size: 15px; }
   #journey-controls { margin-top: 4px; }
   #progress:not([hidden]) { margin: 0 0 4px 4px; height: 8px; }
   #journey-controls .actions { min-height: 46px; }
