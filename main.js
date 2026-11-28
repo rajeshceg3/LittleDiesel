@@ -1163,9 +1163,9 @@ const themeColors = new Map([
   [valveIn, ["#49986d", "#86bd96"]], [valveOut, ["#8b72a6", "#bca2d3"]],
 ]);
 const themeQuery = matchMedia("(prefers-color-scheme: dark)");
-let themeOverride = null;
+let themeOverride = (() => { try { const t = localStorage.getItem("ld-theme"); return t === null ? null : t === "dark"; } catch (e) { return null; } })();
 function applyTheme() {
-  const dark = themeOverride ?? themeQuery.matches;
+  const dark = themeOverride ?? false; /* light by default; device setting never picks dark */
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   scene.background.set(dark ? "#242321" : "#f7eedd");
   blob.material.color.set(dark ? "#37332f" : "#e4d3b6");
@@ -1184,6 +1184,7 @@ function applyTheme() {
 }
 $("theme").onclick = () => {
   themeOverride = document.documentElement.dataset.theme !== "dark";
+  try { localStorage.setItem("ld-theme", themeOverride ? "dark" : "light"); } catch (e) {}
   applyTheme();
 };
 themeQuery.addEventListener("change", applyTheme);
