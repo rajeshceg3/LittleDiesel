@@ -15,7 +15,7 @@
     <header><span class="mark">Little Diesel <b aria-hidden="true">✦</b></span></header>
     <main id="workshop">
       <section id="stage" aria-label="Engine model">
-        <canvas id="engine" aria-label="A hand-inked diesel engine. Turn the wheel with your finger; tap a valve or the injector when it glows."></canvas>
+        <canvas id="engine" tabindex="0" aria-label="A hand-inked diesel engine. Turn the wheel with your finger; tap a valve or the injector when it glows."></canvas>
         <button id="more" class="chip" aria-label="More ways to look" aria-haspopup="dialog">⋯</button>
         <p id="idle" aria-hidden="true"></p>
       </section>
@@ -27,7 +27,7 @@
         <p id="after" hidden></p>
         <div id="dock">
           <button id="back" class="ghost" aria-label="Previous step" title="Previous step">←</button>
-          <button id="hint" class="hint" hidden></button>
+          <p id="hint" class="hint" role="status" hidden></p>
           <button id="next" class="primary"></button>
         </div>
       </section>
