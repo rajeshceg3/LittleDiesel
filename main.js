@@ -218,9 +218,8 @@ for (const a of [GAP, GAP + ARC]) {
 const head = new THREE.Group(); engine.add(head);
 const headMat = M("#B4763A", { rough: 0.56 });
 const deck = rb(1.32, 0.12, 1.16, 0.06, headMat); deck.position.y = BAR_TOP + 0.04; head.add(deck);
-for (const x of [-0.54, 0.54]) {
-  const wall = rb(0.24, 0.5, 1.16, 0.11, headMat); wall.position.set(x, BAR_TOP + 0.35, 0); head.add(wall);
-}
+const wallL = rb(0.24, 0.5, 1.16, 0.11, headMat.clone()); wallL.position.set(-0.54, BAR_TOP + 0.35, 0); head.add(wallL);
+const wallR = rb(0.24, 0.5, 1.16, 0.11, headMat.clone()); wallR.position.set(0.54, BAR_TOP + 0.35, 0); head.add(wallR);
 const backWall = rb(1.34, 0.5, 0.22, 0.08, headMat); backWall.position.set(0, BAR_TOP + 0.35, -0.47); head.add(backWall);
 const headGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.46), glassMat);
 headGlass.position.set(0, BAR_TOP + 0.35, 0.47); head.add(headGlass);
@@ -235,6 +234,8 @@ function makeValve(x, color) {
   stem.position.y = 0.23; g.add(stem);
   const face = lathe([[0, 0], [0.1, 0.0], [0.17, 0.05], [0.2, 0.1], [0.11, 0.13], [0.04, 0.13], [0, 0.13]], 32, M(color, { rough: 0.4 }));
   face.position.y = -0.04; g.add(face);
+  g.userData.face = face;
+  g.userData.loud = color;
   const pts = Array.from({ length: 109 }, (_, i) => {
     const a = (i / 108) * Math.PI * 7;
     return V(Math.cos(a) * 0.085, 0.16 + (i / 108) * 0.22, Math.sin(a) * 0.085);
@@ -393,6 +394,8 @@ controls.addEventListener("start", () => { userTouched = true; });
 
 /* ---------------- pose ---------------- */
 let theta = 0, vin = 0, vout = 0, heatAmt = 0, sprayPhase = -1, leakPhase = -1, flow = 0;
+let headOpen = 0, headOpenWant = 0;
+const TOP_Y = BAR_TOP + 0.66, WALL_X = 0.54;
 function pinY(th) { const a = R * Math.sin(th); return CRANK_Y + R * Math.cos(th) + Math.sqrt(L * L - a * a); }
 function applyPose(th) {
   crank.rotation.x = th;
@@ -414,6 +417,14 @@ function applyPose(th) {
   heat.scale.setScalar(Math.max(0.35, Math.min(1.25, chamber / 0.5)));
   heat.material.opacity = heatAmt * 0.55;
   heat.material.color.set(heatAmt > 0.55 ? PAL.heat : "#FFD79A");
+  wallR.position.x = WALL_X + headOpen * 0.3;
+  wallR.position.y = BAR_TOP + 0.35 + headOpen * 0.06;
+  wallL.position.x = -WALL_X - headOpen * 0.22;
+  topPlate.position.y = TOP_Y + headOpen * 0.22;
+  wallR.visible = wallL.visible = topPlate.visible = headOpen < 0.55;
+  intake.visible = airBox.visible = exhaustPipe.visible = headOpen < 0.55;
+  headGlass.material.opacity = 0.26 * (1 - headOpen);
+  headGlass.visible = headOpen < 0.6;
 }
 applyPose(0);
 
@@ -486,14 +497,22 @@ const RUN_KICK = ["Air in", "Squeeze", "Push", "Out"];
 let hintTimer = null, hintUp = false, runningStroke = -1;
 
 function focusFor(i) {
+  const HEAD = V(0, BAR_TOP + 0.06, 0);
   const near = {
-    1: { at: valveIn.getWorldPosition(V(0, 0, 0)), d: 0.42 },
-    2: { at: flywheel.getWorldPosition(V(0, 0, 0)), d: 0.46 },
-    3: { at: injector.getWorldPosition(V(0, 0, 0)), d: 0.4 },
-    4: { at: valveOut.getWorldPosition(V(0, 0, 0)), d: 0.42 },
-    5: { at: valveIn.getWorldPosition(V(0, 0, 0)), d: 0.42 },
+    1: { at: HEAD, d: 0.38 },
+    2: { at: flywheel.getWorldPosition(V(0, 0, 0)), d: 0.5 },
+    3: { at: HEAD, d: 0.38 },
+    4: { at: HEAD, d: 0.38 },
+    5: { at: HEAD, d: 0.38 },
   }[i];
-  focus = near ? { p: near.at.clone(), d: near.d } : { p: centre.clone(), d: 1 };
+  focus = near ? { p: near.at.clone(), d: near.d } : { p: centre.clone(), d: 1.06 };
+  headOpenWant = [1, 3, 4, 5].includes(i) ? 1 : 0;
+  /* colour spotlight: the valve a move names keeps its colour, the other waits its turn */
+  const MUTE = "#8C8880";
+  const loudIn = [1, 5].includes(i), loudOut = i === 4;
+  valveIn.userData.face.material.color.set(loudIn ? valveIn.userData.loud : MUTE);
+  valveOut.userData.face.material.color.set(loudOut ? valveOut.userData.loud : MUTE);
+  const anyMute = !(loudIn && loudOut) && i !== 0 && i !== 6 && i !== 7;
   userTouched = false;
 }
 let focus = { p: centre.clone(), d: 1 };
@@ -825,6 +844,10 @@ function tick() {
   elapsed += dt;
   stepAnim(dt);
   if (j.running) runTick(dt);
+  if (Math.abs(headOpenWant - headOpen) > 0.001) {
+    headOpen += (headOpenWant - headOpen) * Math.min(1, dt * 4);
+    applyPose(theta);
+  }
   if (!userTouched) {
     controls.target.lerp(focus.p, Math.min(1, dt * 3.2));
     const off = camera.position.clone().sub(controls.target);
