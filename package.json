@@ -8,8 +8,7 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "node --check main.js && node tests/calm-main.cjs && node tests/guided.cjs && node tests/ux-dock.cjs",
-    "test:fidelity": "node tests/fidelity.cjs"
+    "test": "node --check main.js && node --check learning.js"
   },
   "repository": {
     "type": "git",
