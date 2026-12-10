@@ -394,7 +394,7 @@ function coverGapFrac() {
   return Math.min(0.25, Math.max(0.01, (1 - v.y) / 2));
 }
 function resize() {
-  const r = stage.getBoundingClientRect();
+  const r = canvas.getBoundingClientRect();
   stageSize = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
   renderer.setSize(stageSize.w, stageSize.h, false);
   camera.aspect = stageSize.w / stageSize.h;
@@ -543,12 +543,13 @@ let hintTimer = null, hintUp = false, runningStroke = -1;
 function focusFor(i) {
   const HEAD = V(0, BAR_TOP + 0.06, 0);
   const wide = camera.aspect > 1.05;          /* desktop: fit more of the machine, not the same crop scaled up */
+  const narrowR = 0.86 * Math.max(1, 380 / Math.max(1, stageSize.w));   /* 390 keeps its crop; 320 gets the width it needs */
   const near = {
-    1: { at: HEAD, r: wide ? 2.0 : 0.86, top: HEAD_TOP },
+    1: { at: HEAD, r: wide ? 2.0 : narrowR, top: HEAD_TOP },
     2: { at: flywheel.getWorldPosition(V(0, 0, 0)), r: wide ? 2.0 : 1.45, top: null },
-    3: { at: HEAD, r: wide ? 2.0 : 0.86, top: HEAD_TOP },
-    4: { at: HEAD, r: wide ? 2.0 : 0.86, top: HEAD_TOP },
-    5: { at: HEAD, r: wide ? 2.0 : 0.86, top: HEAD_TOP },
+    3: { at: HEAD, r: wide ? 2.0 : narrowR, top: HEAD_TOP },
+    4: { at: HEAD, r: wide ? 2.0 : narrowR, top: HEAD_TOP },
+    5: { at: HEAD, r: wide ? 2.0 : narrowR, top: HEAD_TOP },
   }[i];
   if (near) {
     focus = { p: near.at.clone(), r: near.r, top: near.top };
