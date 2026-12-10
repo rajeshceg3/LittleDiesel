@@ -284,6 +284,10 @@ const linePts = new THREE.CatmullRomCurve3([
 const fuelLine = new THREE.Mesh(new THREE.TubeGeometry(linePts, 64, 0.028, 8, false), M(PAL.copper, { rough: 0.4, metal: 0.35 }));
 fuelLine.castShadow = true; engine.add(fuelLine);
 
+/* The mobile head plate ends at the deck. Keep the full lower assembly
+   on the squeeze, the whole cycle and the desktop plate. */
+const underDeck = engine.children.filter((o) => o === crank || o === flywheel || (o !== deckTop && o.position.y > 0 && o.position.y < deckTop.position.y));
+
 /* ---------------- piston, rings, wrist pin ---------------- */
 const piston = new THREE.Group(); engine.add(piston);
 const skirt = cyl(0.5, 0.5, 0.56, 40, M('#BDB2A1', { rough: 0.34, metal: 0.35 }));
@@ -433,6 +437,25 @@ function anchorFocus(f) {
   }
   f.p.y = (lo + hi) / 2;
 }
+/* Place two model landmarks at fixed positions in the paper plate. */
+const DECK_FRONT = V(0, deckTop.position.y - 0.05, 0.63);
+const VIEW_UP = V(0, 1, 0).addScaledVector(VIEW_DIR, -VIEW_DIR.y).normalize();
+function anchorHeadPlate(f) {
+  const headTop = V(f.p.x, f.top, f.p.z);
+  const row = (point, screenY) => {
+    const k = (1 - 2 * screenY) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const projected = VIEW_UP.clone().addScaledVector(VIEW_DIR, k);
+    return { y: projected.y, k, rhs: projected.dot(point.clone().sub(V(f.p.x, 0, f.p.z))) };
+  };
+  const top = row(headTop, TOP_FRAC), bottom = row(DECK_FRONT, 0.99);
+  const det = top.y * bottom.k - bottom.y * top.k;
+  if (Math.abs(det) < 1e-5) return;
+  const d = (top.y * bottom.rhs - bottom.y * top.rhs) / det;
+  if (d < distForRadius(f.r)) { anchorFocus(f); return; }
+  f.dist = d;
+  f.p.y = (top.rhs * bottom.k - bottom.rhs * top.k) / det;
+}
+function focusDistance() { return focus.dist ?? (focus.r ? distForRadius(focus.r) : fitted); }
 new ResizeObserver(() => { resize(); fitCamera(); focusFor(j.i); }).observe(stage);
 controls.addEventListener("start", () => { userTouched = true; });
 
@@ -551,13 +574,16 @@ function focusFor(i) {
     4: { at: HEAD, r: wide ? 2.0 : narrowR, top: HEAD_TOP },
     5: { at: HEAD, r: wide ? 2.0 : narrowR, top: HEAD_TOP },
   }[i];
+  const closePlate = [1, 3, 4, 5].includes(i) && matchMedia('(max-width:899px)').matches;
   if (near) {
     focus = { p: near.at.clone(), r: near.r, top: near.top };
-    anchorFocus(focus);
+    if (closePlate) anchorHeadPlate(focus); else anchorFocus(focus);
   } else {
     focus = { p: centre.clone(), r: 0, top: null };
   }
   headOpenWant = [1, 3, 4, 5].includes(i) ? 1 : 0;
+  underDeck.forEach((o) => { o.visible = !closePlate; });
+  rod.visible = !closePlate;
   /* colour spotlight: the valve a move names keeps its colour, the other waits its turn */
   const MUTE = "#98907F";
   const loudIn = [1, 5].includes(i), loudOut = i === 4;
@@ -922,7 +948,7 @@ function tick() {
   if (!userTouched) {
     controls.target.lerp(focus.p, Math.min(1, dt * 3.2));
     const off = camera.position.clone().sub(controls.target);
-    const want = focus.r ? distForRadius(focus.r) : fitted;
+    const want = focusDistance();
     const len = off.length();
     if (Math.abs(len - want) > 0.001) camera.position.copy(controls.target).add(off.setLength(len + (want - len) * Math.min(1, dt * 3.2)));
   }
@@ -950,12 +976,12 @@ if (new URLSearchParams(location.search).has("test")) {
   window.__pick = (x, y) => pick({ clientX: x, clientY: y });
   window.__dragState = () => ({ dragging, theta: +theta.toFixed(3), down: downAt ? downAt.kind : null });
   window.__jump = (i) => { j.i = i; j.done = false; poseStep(); };
-  window.__snap = () => { controls.target.copy(focus.p); camera.position.copy(controls.target).addScaledVector(VIEW_DIR, focus.r ? distForRadius(focus.r) : fitted); controls.update(); };
+  window.__snap = () => { controls.target.copy(focus.p); camera.position.copy(controls.target).addScaledVector(VIEW_DIR, focusDistance()); controls.update(); };
   window.__next = () => document.getElementById("next").click();
   window.__back = () => document.getElementById("back").click();
 }
 window.__frame = () => {
-  const r = stage.getBoundingClientRect();
+  const r = canvas.getBoundingClientRect();
   const b = new THREE.Box3().setFromObject(engine);
   let minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
   for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
@@ -966,6 +992,7 @@ window.__frame = () => {
   }
   const hv = V(focus.p.x, HEAD_TOP, focus.p.z).project(camera);
   const headTopPx = Math.round(((1 - hv.y) / 2) * r.height);
-  return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(minY), bottom: Math.round(maxY), left: Math.round(minX), right: Math.round(maxX), dist: +camera.position.distanceTo(controls.target).toFixed(2), headTopPx, headTop: +HEAD_TOP.toFixed(2), boundsTop: +bounds.max.y.toFixed(2), topFrac: +TOP_FRAC.toFixed(4), probeFrac: +fracFor(controls.target.y, focus, focus.r ? distForRadius(focus.r) : fitted).toFixed(4), realFrac: +((headTopPx) / r.height).toFixed(4), aspect: +camera.aspect.toFixed(3), targetY: +controls.target.y.toFixed(2), focusY: +focus.p.y.toFixed(2), r: focus.r };
+  const deckEdgePx = Math.round(((1 - DECK_FRONT.clone().project(camera).y) / 2) * r.height);
+  return { deckEdgePx, fitMode: focus.dist == null ? "radius" : "landmarks", w: Math.round(r.width), h: Math.round(r.height), top: Math.round(minY), bottom: Math.round(maxY), left: Math.round(minX), right: Math.round(maxX), dist: +camera.position.distanceTo(controls.target).toFixed(2), headTopPx, headTop: +HEAD_TOP.toFixed(2), boundsTop: +bounds.max.y.toFixed(2), topFrac: +TOP_FRAC.toFixed(4), probeFrac: +fracFor(controls.target.y, focus, focus.r ? distForRadius(focus.r) : fitted).toFixed(4), realFrac: +((headTopPx) / r.height).toFixed(4), aspect: +camera.aspect.toFixed(3), targetY: +controls.target.y.toFixed(2), focusY: +focus.p.y.toFixed(2), r: focus.r };
 };
 window.__diesel = () => ({ step: STEPS[j.i].id, i: j.i, done: j.done, running: j.running, theta: +theta.toFixed(3), vin: +vin.toFixed(2), vout: +vout.toFixed(2), heat: +heatAmt.toFixed(2), pistonY: +piston.position.y.toFixed(2) });
