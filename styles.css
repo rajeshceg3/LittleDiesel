@@ -121,3 +121,9 @@ dialog .x{width:44px; height:44px; border-radius:50%; border:1px solid var(--lin
   .primary,.hint{min-height:50px}
 }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms !important; transition-duration:.01ms !important} }
+
+/* fleet contrast fix 2026-12-11: primary control fill, white label on a darker clay */
+#next.primary{background:#B0502E;}
+
+/* fleet contrast fix 2026-12-11: eyebrow ink, grey on cream was 3.10 */
+#kicker{color:#6E5747;}
