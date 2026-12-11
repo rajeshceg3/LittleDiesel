@@ -937,7 +937,7 @@ function runTick(dt) {
 const clock = new THREE.Clock();
 let elapsed = 0;
 function tick() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.max(0, Math.min(clock.getDelta(), 0.05));
   elapsed += dt;
   stepAnim(dt);
   if (j.running) runTick(dt);
